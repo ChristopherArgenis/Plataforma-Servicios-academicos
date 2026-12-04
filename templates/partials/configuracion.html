@@ -47,28 +47,12 @@
                     </div>
                 </div>
             </div>
-            {% elif serpapi.origen == 'env' %}
-            <div class="alert alert-warning d-flex gap-3 align-items-start mb-4">
-                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
-                <div>
-                    <div class="fw-bold">Se está usando la clave de respaldo del servidor ({{ serpapi.mascara }})</div>
-                    <div class="small">
-                        Viene del archivo <code>.env</code> y pertenece a quien instaló el sistema.
-                        Captura abajo la clave de la institución para que las consultas usen su propia cuenta.
-                    </div>
-                    <form method="POST" action="{{ url_for('settings.probar_serpapi') }}" class="mt-2">
-                        <button type="submit" class="btn btn-sm btn-outline-dark rounded-pill px-3">
-                            <i class="bi bi-plug me-1"></i> Probar clave actual
-                        </button>
-                    </form>
-                </div>
-            </div>
             {% else %}
             <div class="alert alert-danger d-flex gap-3 align-items-start mb-4">
                 <i class="bi bi-x-octagon-fill fs-4"></i>
                 <div>
                     <div class="fw-bold">No hay ninguna clave configurada</div>
-                    <div class="small">Mientras no se capture una, no se podrán importar ni actualizar artículos.</div>
+                    <div class="small">Captúrala abajo. Mientras no haya una, nadie podrá registrar su clave de Google Scholar, adquirir ni actualizar artículos.</div>
                 </div>
             </div>
             {% endif %}

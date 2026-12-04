@@ -13,7 +13,9 @@ from models.user import (
     Distincion, Logro, Relevantes
 )
 from services.informe_update_service import InformeUpdateService
-from middlewares.authorization import admin_required, can_manage, current_cliente
+from middlewares.authorization import (
+    SIN_CLAVE_SERPAPI, admin_required, can_manage, current_cliente, serpapi_configurada,
+)
 
 table_maganer = Table_Maganer()
 articles_maganer = Articles_Maganer()
@@ -158,6 +160,9 @@ def panel_post():
 
 @panel_general.route('/Panel/Update_Table', methods=["POST"])
 def table_update():
+    if not serpapi_configurada():
+        flash(SIN_CLAVE_SERPAPI, "warning")
+        return redirect(url_for('panel.panel_get'))
     try:
         # Step 1: Download new articles FIRST (before deleting anything)
         query_Manager = Query_Manager(session['scholarKey'])
@@ -181,6 +186,9 @@ def table_update():
 
 @panel_general.route('/Panel/adquirir', methods=["POST"])
 def get_articles():
+    if not serpapi_configurada():
+        flash(SIN_CLAVE_SERPAPI, "warning")
+        return redirect(url_for('panel.panel_get'))
     art_selects = request.form.getlist('keys[]')
     nrA = check_article.repeat_articles(art_selects)
     if len(nrA) > 0:

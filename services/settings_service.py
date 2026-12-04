@@ -1,12 +1,11 @@
 """Configuración del sistema que se administra desde la página (Super Admin).
 
-La clave de SerpAPI se busca en este orden:
-  1. La que el Super Admin guardó en Configuración (cifrada en la base de datos).
-  2. SERPAPI_KEY del archivo .env (respaldo del desarrollador).
+La clave de SerpAPI es ÚNICAMENTE la que el Super Admin guarda en
+Panel > Configuración (cifrada en la base de datos). No hay clave de respaldo:
+mientras no se capture una, no se puede consultar Google Scholar.
 """
 import base64
 import hashlib
-import os
 import re
 from datetime import datetime
 
@@ -60,14 +59,11 @@ def _db_record():
 def get_serpapi_key():
     """Clave que usa la aplicación para consultar Google Scholar."""
     if not has_app_context():
-        # Fuera de la app (scripts sueltos) no hay base de datos: se usa el .env
-        return os.environ.get('SERPAPI_KEY', '')
+        return ''
     record = _db_record()
     if record:
-        value = _decrypt(record.valor)
-        if value:
-            return value
-    return os.environ.get('SERPAPI_KEY', '')
+        return _decrypt(record.valor) or ''
+    return ''
 
 
 def mask(key):
@@ -87,10 +83,9 @@ def serpapi_status():
                 'actualizado_por': record.autor.nombre if record.autor else None,
                 'ilegible': False,
             }
-    env_key = os.environ.get('SERPAPI_KEY', '')
     return {
-        'origen': 'env' if env_key else 'ninguna',
-        'mascara': mask(env_key),
+        'origen': 'ninguna',
+        'mascara': '',
         'actualizado_en': None,
         'actualizado_por': None,
         # Hay un registro pero no se pudo descifrar (cambió SECRET_KEY)

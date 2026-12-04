@@ -2,8 +2,8 @@ from serpapi import GoogleScholarSearch
 
 
 class _ApiKey:
-    """Clave de SerpAPI: la que guardó el Super Admin en Configuración o,
-    si no hay, SERPAPI_KEY del archivo .env (ver services/settings_service.py)."""
+    """Clave de SerpAPI: la que guardó el Super Admin en Panel > Configuración
+    (ver services/settings_service.py)."""
 
     def __get__(self, obj, owner):
         from services.settings_service import get_serpapi_key

@@ -62,6 +62,15 @@ def superadmin_required(view):
     return wrapper
 
 
+SIN_CLAVE_SERPAPI = "No hay clave de SerpAPI configurada: el Super Admin debe capturarla en Panel > Configuración antes de consultar Google Scholar."
+
+
+def serpapi_configurada():
+    """True si el Super Admin ya capturó la clave de SerpAPI."""
+    from services.settings_service import get_serpapi_key
+    return bool(get_serpapi_key())
+
+
 def can_manage(actor, target_rol):
     """Un administrador no puede crear, cambiar ni borrar cuentas de rol mayor al suyo."""
     try:

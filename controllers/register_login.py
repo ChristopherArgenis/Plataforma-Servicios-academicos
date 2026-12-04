@@ -3,6 +3,7 @@ from services.user_service import LobbyService, UserService
 # from models.QM import Query_Manager
 from services.query_maganer import Query_Manager
 from models import db
+from middlewares.authorization import SIN_CLAVE_SERPAPI, serpapi_configurada
 
 reg_log = Blueprint('user', __name__)
 
@@ -18,6 +19,9 @@ def key_view():
 def access_key():
     # Obtener la Clave
     key = request.form['scholarKey']
+    if not serpapi_configurada():
+        flash(SIN_CLAVE_SERPAPI, "warning")
+        return redirect(url_for('user.key_view'))
     # Checar si clave se repite
     repeat = UserService.checkRepeat(key)
     if key == "":
