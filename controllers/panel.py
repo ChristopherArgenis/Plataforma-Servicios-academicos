@@ -126,6 +126,9 @@ def panel_post():
     profile_id = session['scholarKey']
     title = request.form.get("titulo")
     year = request.form.get('year')
+    # "Todos" (o cualquier valor que no sea un año) significa: sin filtro de año
+    if not (year or '').isdigit():
+        year = None
     
     dataframe, column_art = table_maganer.get_df_table(profile_id)  # Datos base
 

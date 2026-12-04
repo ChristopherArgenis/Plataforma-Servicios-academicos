@@ -179,3 +179,19 @@ def test_logout_clears_whole_session(client):
     client.post("/logout")
     with client.session_transaction() as s:
         assert dict(s) == {}
+
+
+def test_title_filter_works_with_year_todos(client):
+    """El selector manda year=Todos cuando no se elige año: el título debe filtrar igual."""
+    login_as(client, 1)
+    html = client.post("/Panel", data={"titulo": "Articulo", "year": "Todos"}).get_data(as_text=True)
+    assert "Articulo de Ana" in html
+    html = client.post("/Panel", data={"titulo": "No existe", "year": "Todos"}).get_data(as_text=True)
+    assert "Articulo de Ana" not in html
+
+
+def test_admin_can_switch_between_tables(client):
+    login_as(client, 3)
+    html = client.get("/Administracion?table=Cliente").get_data(as_text=True)
+    assert "/Administracion?table=Usuario" in html
+    assert client.get("/Administracion?table=Usuario").status_code == 200
