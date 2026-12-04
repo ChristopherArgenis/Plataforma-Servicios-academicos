@@ -128,3 +128,17 @@ def test_scholar_actions_warn_when_no_key(app, client, monkeypatch):
     assert client.post("/Panel/adquirir", data={"keys[]": ["x:1"]}).status_code == 302
     resp = client.post("/Access", data={"scholarKey": "NUEVA_CLAVE"})
     assert resp.status_code == 302 and resp.location.endswith("/Key")
+
+
+def test_first_run_superadmin_can_reach_configuration(app, client):
+    """Instalación nueva: el Super Admin sin clave de Scholar ve el botón a Configuración."""
+    from models.user import Usuario
+    with app.app_context():
+        assert db.session.get(Usuario, 4) is None  # el super admin aún no tiene perfil de Scholar
+    login_as(client, 4)
+    html = client.get("/Key").get_data(as_text=True)
+    assert "Ir a Configuración" in html
+    client.post("/logout")
+    login_as(client, 1)
+    html = client.get("/Key").get_data(as_text=True)
+    assert "Avisa al Super Admin" in html and "Ir a Configuración" not in html
