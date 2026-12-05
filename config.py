@@ -12,14 +12,35 @@ load_dotenv(os.path.join(basedir, '.env'))
 
 
 def _secret_key():
+    """Clave para firmar sesiones y cifrar la configuración.
+
+    1. SECRET_KEY del entorno (.env), si existe.
+    2. Si no, se lee del archivo SECRET_KEY_FILE (por defecto instance/secret_key);
+       la primera vez se genera y se guarda ahí, así sobrevive a los reinicios
+       (en Docker vive en el volumen de datos).
+    """
     key = os.environ.get('SECRET_KEY')
     if key:
         return key
-    # Sin una clave fija las sesiones se cierran al reiniciar; solo sirve para desarrollo.
-    logging.getLogger(__name__).warning(
-        "SECRET_KEY no está definida en .env: se usa una clave temporal."
-    )
-    return secrets.token_hex(32)
+    path = os.environ.get('SECRET_KEY_FILE') or os.path.join(basedir, 'instance', 'secret_key')
+    try:
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                saved = f.read().strip()
+            if saved:
+                return saved
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        key = secrets.token_hex(32)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(key)
+        os.chmod(path, 0o600)
+        logging.getLogger(__name__).warning("SECRET_KEY generada y guardada en %s", path)
+        return key
+    except OSError:
+        logging.getLogger(__name__).warning(
+            "No se pudo guardar SECRET_KEY: se usa una clave temporal (se pierde al reiniciar)."
+        )
+        return secrets.token_hex(32)
 
 
 class Config:

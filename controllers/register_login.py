@@ -3,6 +3,7 @@ from services.user_service import LobbyService, UserService
 # from models.QM import Query_Manager
 from services.query_maganer import Query_Manager
 from models import db
+from middlewares.authorization import ROL_SUPERADMIN, SIN_CLAVE_SERPAPI, current_cliente, serpapi_configurada
 
 reg_log = Blueprint('user', __name__)
 
@@ -12,12 +13,21 @@ def auth_page():
 
 @reg_log.route('/Key', methods=["GET"])
 def key_view():
-    return render_template("claveScholar.html")
+    cliente = current_cliente()
+    return render_template(
+        "claveScholar.html",
+        serpapi_ok=serpapi_configurada(),
+        # El Super Admin puede ir a Configuración aunque aún no tenga clave de Scholar
+        es_superadmin=bool(cliente and (cliente.rol or 0) >= ROL_SUPERADMIN),
+    )
 
 @reg_log.route('/Access', methods=["POST"])
 def access_key():
     # Obtener la Clave
     key = request.form['scholarKey']
+    if not serpapi_configurada():
+        flash(SIN_CLAVE_SERPAPI, "warning")
+        return redirect(url_for('user.key_view'))
     # Checar si clave se repite
     repeat = UserService.checkRepeat(key)
     if key == "":

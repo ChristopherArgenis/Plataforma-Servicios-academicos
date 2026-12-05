@@ -121,17 +121,25 @@ def test_demoted_admin_loses_access_immediately(app, client):
 # 4 y 5. Sin modo debug y sin claves en el código --------------------------
 
 def test_debug_off_and_no_secrets_in_code(app):
+    """Ningún archivo de código contiene claves escritas a mano (secret_key ni API keys)."""
+    import re
     assert app.debug is False
-    with open(os.path.join(ROOT, "app.py"), encoding="utf-8") as f:
-        assert "eyJhbGciOi" not in f.read()
-    with open(os.path.join(ROOT, "models", "query.py"), encoding="utf-8") as f:
-        assert "3f62fef4ad58" not in f.read()
+    patron = re.compile(r"""(api_key|secret_key)\s*=\s*['"][A-Za-z0-9._-]{20,}['"]""", re.I)
+    for carpeta, _, archivos in os.walk(ROOT):
+        if any(x in carpeta for x in (".git", "venv", "tests", "__pycache__")):
+            continue
+        for nombre in archivos:
+            if nombre.endswith(".py"):
+                with open(os.path.join(carpeta, nombre), encoding="utf-8") as f:
+                    assert not patron.search(f.read()), nombre
 
 
-def test_serpapi_key_comes_from_environment(monkeypatch):
+def test_serpapi_key_is_not_read_from_environment(app, monkeypatch):
+    """La clave del servidor (.env) ya no se usa: solo la de Configuración."""
     from models.query import Query
-    monkeypatch.setenv("SERPAPI_KEY", "clave-desde-env")
-    assert Query.api_key == "clave-desde-env"
+    monkeypatch.setenv("SERPAPI_KEY", "clave-del-desarrollador-que-no-debe-usarse")
+    with app.app_context():
+        assert Query.api_key == ""
 
 
 # 6. Sin inyección SQL en los filtros de Adquisición ------------------------
@@ -171,3 +179,19 @@ def test_logout_clears_whole_session(client):
     client.post("/logout")
     with client.session_transaction() as s:
         assert dict(s) == {}
+
+
+def test_title_filter_works_with_year_todos(client):
+    """El selector manda year=Todos cuando no se elige año: el título debe filtrar igual."""
+    login_as(client, 1)
+    html = client.post("/Panel", data={"titulo": "Articulo", "year": "Todos"}).get_data(as_text=True)
+    assert "Articulo de Ana" in html
+    html = client.post("/Panel", data={"titulo": "No existe", "year": "Todos"}).get_data(as_text=True)
+    assert "Articulo de Ana" not in html
+
+
+def test_admin_can_switch_between_tables(client):
+    login_as(client, 3)
+    html = client.get("/Administracion?table=Cliente").get_data(as_text=True)
+    assert "/Administracion?table=Usuario" in html
+    assert client.get("/Administracion?table=Usuario").status_code == 200

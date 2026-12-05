@@ -28,6 +28,14 @@
             <h1 class="text-center pt-5 pb-3 text-dark fw-bold">Administración del {{ name }}</h1> <!-- Texto más oscuro y en negrita -->
         </div>
 
+        <!-- Selector de tabla: Clientes (cuentas) / Usuarios (claves de Google Scholar) -->
+        <div class="d-flex justify-content-center gap-2 mb-4" id="selectorTabla">
+            <a href="{{ url_for('panel.admin_read', table='Cliente') }}"
+               class="btn rounded-pill px-4 {{ 'btn-primary' if name == 'Cliente' else 'btn-outline-primary' }}">Clientes</a>
+            <a href="{{ url_for('panel.admin_read', table='Usuario') }}"
+               class="btn rounded-pill px-4 {{ 'btn-info text-white' if name == 'Usuario' else 'btn-outline-info' }}">Usuarios</a>
+        </div>
+
         <!-- Tab Navigation: Main navigation for CRUD operations -->
         {{ navbar(rol) }}
 

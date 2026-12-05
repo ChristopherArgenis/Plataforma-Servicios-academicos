@@ -15,3 +15,6 @@ static/reportes/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Capturas temporales del generador de manuales
+docs/manuales/.capturas/
